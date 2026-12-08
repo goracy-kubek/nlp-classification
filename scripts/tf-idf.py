@@ -21,6 +21,7 @@ class TfIdf:
                 merge_dict[word] = merge_dict.get(word, 0) + 1
 
         N = len(texts)
+        
         self.vocab = []
         self.idf = np.zeros(len(merge_dict))
 
@@ -29,6 +30,9 @@ class TfIdf:
             self.idf[i] = (0 if value == 0 else np.log10(N / value))
 
         return self
+
+    def fit_transform(self, texts):
+        return self.fit(texts).transform(texts)
 
     def transform(self, texts):
         tf = np.zeros((len(texts), len(self.vocab))) 
