@@ -4,7 +4,7 @@ import uvicorn
 from pydantic import BaseModel
 from fastapi import FastAPI, HTTPException
 from scripts.backend.model import regression_model, TextComment
-from scripts.constants import ID2TEXT
+from scripts.backend.constants import ID2TEXT
 from scripts.backend.repository import add_comment
 from scripts.backend.database import init_db
 
@@ -29,7 +29,7 @@ async def predict(comment: TextComment):
 
     logging.info(f'Predict. Received text: {text}')
     logging.info("Predict. Predicting...")
-    
+
     prediction = model.predict([text])[0]
     logging.info("Predict. Received prediction. Saving to DB.")
     add_comment(text, prediction)

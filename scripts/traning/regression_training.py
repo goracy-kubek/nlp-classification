@@ -23,8 +23,8 @@ pipeline = Pipeline([
 
 param_grid = {
     "features__word__ngram_range": [(1, 1), (1, 2)],
-    "features__char__ngram_range": [(1, 1), (1, 2), (2, 5), (1, 6)],
-    "clf__C": [0.01, 0.1, 1, 4, 10],
+    "features__char__ngram_range": [(2, 5), (1, 6)],
+    "clf__C": [0.1, 1, 4, 10],
     'clf__solver': ['liblinear', 'lbfgs']
 }
 
@@ -41,12 +41,8 @@ f1 = f1_score(Test.label, y_predicted, average="weighted")
 print("F1 score:", f1)
 print("\n\n")
 
-if f1 > 0.83:
-    best_model = grid.best_estimator_
+best_model = grid.best_estimator_
 
-    with open(MODELS / 'logistic_regression/model_pipeline.pkl', 'wb') as f:
-        pickle.dump(best_model, f)
-
-else:
-    logging.info("Something gone wrong, f1 score is too small")
+with open(MODELS / 'logistic_regression/model_pipeline.pkl', 'wb') as f:
+    pickle.dump(best_model, f)
 

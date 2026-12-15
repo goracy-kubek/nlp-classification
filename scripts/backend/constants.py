@@ -1,13 +1,15 @@
+import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 DATA_RAW = ROOT / "data" / "raw"
 DATA_OUT = ROOT / "data" / "output"
 
 MODELS = ROOT / "models"
+MODEL_NAME = os.environ.get("MODEL_NAME", "model-0.0.1.pkl")
 
-REGRESSION_MODEL = MODELS / "logistic_regression" / "model.pkl"
+REGRESSION_MODEL = MODELS / "logistic_regression" / MODEL_NAME
 
 TEXT2ID = {
     'позитивная': 1,

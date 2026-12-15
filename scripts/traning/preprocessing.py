@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import emoji
 from sklearn.model_selection import train_test_split
 from pathlib import Path
-from constants import DATA_RAW, DATA_OUT, TEXT2ID, ID2TEXT
+from scripts.backend.constants import DATA_RAW, DATA_OUT, TEXT2ID, ID2TEXT
 
 TEXT, LABEL = "Комментарии", "Эмоциональная окраска"
 
@@ -25,13 +25,13 @@ df.text = (df.text
     .str.strip())
 
 df.text = df[df.text.str.len() > 0].text
-
+df = df.drop_duplicates(subset="text")
 df = df.dropna()
 
 X = df.text
 y = df.label
 
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.1, random_state=42, stratify=y, shuffle=True)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y, shuffle=True)
 
 pd.concat([X_train, y_train], axis=1).to_csv(DATA_OUT / 'train.csv')
 pd.concat([X_test, y_test], axis=1).to_csv(DATA_OUT / 'test.csv')

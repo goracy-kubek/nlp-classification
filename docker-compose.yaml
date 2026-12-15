@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:18-alpine3.24
+    networks: [app]
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./scripts/backend
+    networks: [app]
+    volumes:
+      - ./scripts/backend:/app/scripts/backend
+      - ./models:/app/models
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - MODEL_NAME=${MODEL_NAME}
+      - DATABASE_URL=${DATABASE_URL}
+    command: uvicorn scripts.backend.backend:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build: ./scripts/frontend
+    networks: [app]
+    volumes:
+      - ./scripts/frontend:/app/scripts/frontend
+    ports:
+      - "8501:8501"
+    environment:
+      - BACKEND_URL=${BACKEND_URL}
+      - DATABASE_URL=${DATABASE_URL}
+    depends_on:
+      - backend
+    command: streamlit run scripts/frontend/frontend.py --server.address 0.0.0.0 --server.port 8501
+
+volumes:
+  pgdata:
+
+networks:
+  app:

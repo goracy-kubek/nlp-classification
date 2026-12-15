@@ -1,6 +1,6 @@
 import os
 from datetime import datetime, timezone
-from scripts.constants import TEXT2ID
+from scripts.backend.constants import TEXT2ID
 
 from sqlalchemy import DateTime, ForeignKey, String, create_engine, select
 from sqlalchemy.orm import (
