@@ -1,7 +1,7 @@
 import logging
 import pickle
 from pydantic import BaseModel
-from constants import REGRESSION_MODEL
+from scripts.constants import REGRESSION_MODEL
 
 class TextComment(BaseModel):
     text: str
