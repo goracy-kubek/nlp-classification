@@ -2,3 +2,8 @@ models/
 data/
 notebooks/.ipynb_checkpoints
 scripts/__pycache__
+scripts/cache
+scripts/backend/__pycache__
+.DS_Store
+.env
+scripts/traning/__pycache__/
