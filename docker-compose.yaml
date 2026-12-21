@@ -20,12 +20,13 @@ services:
     networks: [app]
     volumes:
       - ./scripts/backend:/app/scripts/backend
+      - ./scripts/traning:/app/scripts/traning  # normalize() from preprocessing.py
       - ./models:/app/models
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      - MODEL_NAME=${MODEL_NAME}
+      - MODEL_TYPE=${MODEL_TYPE:-tf_idf}
       - DATABASE_URL=${DATABASE_URL}
     command: uvicorn scripts.backend.backend:app --host 0.0.0.0 --port 8000 --reload
 

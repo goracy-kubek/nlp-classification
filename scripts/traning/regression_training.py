@@ -1,6 +1,6 @@
 import pandas as pd
 import logging
-from tf_idf import TfIdf
+from scripts.traning.tf_idf import TfIdf
 import pickle
 
 from sklearn.linear_model import LogisticRegression
@@ -8,7 +8,7 @@ from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.pipeline import Pipeline, FeatureUnion
-from constants import DATA_OUT, MODELS
+from scripts.backend.constants import DATA_OUT, MODELS
 
 Train = pd.read_csv(DATA_OUT / 'train.csv')
 Test = pd.read_csv(DATA_OUT / 'test.csv')
@@ -43,6 +43,6 @@ print("\n\n")
 
 best_model = grid.best_estimator_
 
-with open(MODELS / 'logistic_regression/model_pipeline.pkl', 'wb') as f:
+with open(MODELS / 'tf_idf' / 'model.pkl', 'wb') as f:
     pickle.dump(best_model, f)
 

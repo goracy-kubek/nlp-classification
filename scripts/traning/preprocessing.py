@@ -1,37 +1,49 @@
-import pandas as pd
-import matplotlib.pyplot as plt
+"""Text cleaning shared by training and the backend.
+
+normalize() is imported by scripts/backend/model.py, so this module must stay cheap to import:
+heavy libraries are imported inside main(), and the data pipeline runs only as a script:
+
+    python -m scripts.traning.preprocessing   # from the project root
+"""
+import re
+
 import emoji
-from sklearn.model_selection import train_test_split
-from pathlib import Path
-from scripts.backend.constants import DATA_RAW, DATA_OUT, TEXT2ID, ID2TEXT
 
 TEXT, LABEL = "Комментарии", "Эмоциональная окраска"
 
-df_as = pd.read_csv(DATA_RAW / "data_raw.xlsx - AS.csv", usecols=[TEXT, LABEL])
-df_gp = pd.read_csv(DATA_RAW / "data_raw.xlsx - GP.csv", usecols=[TEXT, LABEL])
-df_ux = pd.read_csv(DATA_RAW / "data_raw.xlsx - UX.csv", usecols=[TEXT, LABEL])
 
-df = pd.concat([df_as, df_gp, df_ux], ignore_index=True)\
-    .rename(columns={TEXT: "text", LABEL: "label"})
+def normalize(text: str) -> str:
+    """Clean one text: emoji -> words, lower case, ё -> е, collapse whitespace."""
+    text = emoji.demojize(text, delimiters=(" ", " "), language="ru")
+    text = text.lower().replace("ё", "е")
+    return re.sub(r"\s+", " ", text).strip()
 
 
-df.label = df.label.str.lower().map(TEXT2ID)
+def main():
+    import pandas as pd
+    from sklearn.model_selection import train_test_split
 
-df.text = (df.text
-    .map(lambda s: emoji.demojize(s, delimiters=(" ", " "), language="ru"))
-    .str.lower()
-    .str.replace(r"\s+", " ", regex=True)
-    .str.replace('ё', 'е')
-    .str.strip())
+    from scripts.backend.constants import DATA_OUT, DATA_RAW, TEXT2ID
 
-df.text = df[df.text.str.len() > 0].text
-df = df.drop_duplicates(subset="text")
-df = df.dropna()
+    df = pd.concat(
+        [pd.read_csv(DATA_RAW / f"data_raw.xlsx - {name}.csv", usecols=[TEXT, LABEL]) for name in ("AS", "GP", "UX")],
+        ignore_index=True,
+    ).rename(columns={TEXT: "text", LABEL: "label"})
 
-X = df.text
-y = df.label
+    df.label = df.label.str.strip().str.capitalize().map(TEXT2ID)
+    df = df.dropna(subset=["text", "label"])
 
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y, shuffle=True)
+    df.text = df.text.astype(str).apply(normalize)
+    df = df[df.text.str.len() > 0].drop_duplicates(subset="text")
+    df.label = df.label.astype(int)
 
-pd.concat([X_train, y_train], axis=1).to_csv(DATA_OUT / 'train.csv')
-pd.concat([X_test, y_test], axis=1).to_csv(DATA_OUT / 'test.csv')
+    X_train, X_test, y_train, y_test = train_test_split(
+        df.text, df.label, test_size=0.2, random_state=42, stratify=df.label, shuffle=True
+    )
+
+    pd.concat([X_train, y_train], axis=1).to_csv(DATA_OUT / "train.csv")
+    pd.concat([X_test, y_test], axis=1).to_csv(DATA_OUT / "test.csv")
+
+
+if __name__ == "__main__":
+    main()
