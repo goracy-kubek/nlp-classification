@@ -3,6 +3,7 @@ models/
 data/
 notebooks/.ipynb_checkpoints
 scripts/cache
+scripts/triton
 .DS_Store
 .env
 .venv

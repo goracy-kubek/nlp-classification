@@ -28,7 +28,7 @@ param_grid = {
     'clf__solver': ['liblinear', 'lbfgs']
 }
 
-grid = GridSearchCV(pipeline, param_grid, cv=10, scoring="f1_weighted", n_jobs=-1)
+grid = GridSearchCV(pipeline, param_grid, cv=5, scoring="f1_weighted", n_jobs=-1)
 
 grid.fit(Train.text, Train.label)
 y_predicted = grid.predict(Test.text)

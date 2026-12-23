@@ -2,11 +2,13 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+TRITON_URL = os.getenv("TRITON_URL", "http://triton:8000")
 
 DATA_RAW = ROOT / "data" / "raw"
 DATA_OUT = ROOT / "data" / "output"
 
 MODELS = ROOT / "models"
+TRITON_MODELS = ROOT / "scripts" / "triton" / "model_repository"  # BERT models, served by Triton
 
 DEFAULT_MODEL = "tf_idf"
 MODEL_TYPE = os.environ.get("MODEL_TYPE", DEFAULT_MODEL)  # model loaded on startup

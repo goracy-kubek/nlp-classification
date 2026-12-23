@@ -1,13 +1,24 @@
-# 1. Logistic regression
+# 1. Data preparation
 
-1. Created custom tf-idf. Spase magris is good.
-2. Trained primitive logistic regression
+Outside the default lowering and removing extra spaces from texts, all emoji were transformed into theirs text representation.
+Although, there are may similar comments which could get into the train and test sets and make the metrics be higher.
+So they were removed
+Lables were converted into numbers
 
 # 2.Models
 
 ## TF-IDF
 
-### With grid search
+Using GridSearchCV there are params were chosen:
+
+For vectorizers were used two types of tokens:
+
+1. Word
+2. char_wb with 200k features in the dictionary
+
+Both with subliner with log scaling and frequancy with count 2.
+
+Score:
 
 - Accuracy score: 0.8247843849296413
 - Precision score: 0.818612216831517
@@ -16,21 +27,25 @@
 
 ## Word2Vec:
 
-### Self-trained: 
+All vectorizers were here with simple word by word tokenization and all sentences combined by the mean of its word vectors
+
+### Score for self-trained: 
 - Accuracy: 0.6595551520653654
 - F1 (weighted): 0.6022851890040674
 
-### Navec:
+### Score for navec:
 - Accuracy: 0.7317294598275079
 - F1 (weighted): 0.7119723466925125
 
 ## FastText:
 
-### self-trained
+Same setting as in the Word2Vec
+
+### Score for self-trained
 - Accuracy: 0.6849750340444848
 - F1 (weighted): 0.6295478456769865
 
-### fasttext-ru-vectors
+### Score for fasttext-ru-vectors
 - Accuracy: 0.752156150703586
 - F1 (weighted): 0.726352472262377
 
