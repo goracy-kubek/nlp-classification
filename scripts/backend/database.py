@@ -27,6 +27,7 @@ class Comment(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     text: Mapped[str] = mapped_column(String)
     prediction_id: Mapped[int] = mapped_column(ForeignKey("prediction.id"))
+    model_name: Mapped[str] = mapped_column(String)
     create_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),

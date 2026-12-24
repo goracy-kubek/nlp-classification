@@ -1,4 +1,13 @@
 services:
+  triton:
+    image: nvcr.io/nvidia/tritonserver:25.08-py3
+    command: tritonserver --model-repository=/models
+    networks: [app]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./scripts/triton/model_repository:/models:ro
+      
   postgres:
     image: postgres:18-alpine3.24
     networks: [app]
@@ -20,12 +29,16 @@ services:
     networks: [app]
     volumes:
       - ./scripts/backend:/app/scripts/backend
+      - ./scripts/traning:/app/scripts/traning  # normalize() from preprocessing.py
       - ./models:/app/models
+      - ./scripts/triton/model_repository:/app/scripts/triton/model_repository:ro  # BERT tokenizers and configs
     depends_on:
       postgres:
         condition: service_healthy
+      triton:
+        condition: service_started
     environment:
-      - MODEL_NAME=${MODEL_NAME}
+      - MODEL_TYPE=${MODEL_TYPE:-tf_idf}
       - DATABASE_URL=${DATABASE_URL}
     command: uvicorn scripts.backend.backend:app --host 0.0.0.0 --port 8000 --reload
 

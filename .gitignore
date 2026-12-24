@@ -1,9 +1,16 @@
+__pycache__/
 models/
 data/
 notebooks/.ipynb_checkpoints
-scripts/__pycache__
 scripts/cache
-scripts/backend/__pycache__
+scripts/triton
 .DS_Store
 .env
-scripts/traning/__pycache__/
+.venv
+.venv312
+# notebooks: keep only .ipynb and .svg files
+notebooks/*
+!notebooks/*.ipynb
+!notebooks/*.svg
+cache/
+zip_models/
