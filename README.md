@@ -53,6 +53,31 @@ Scores are weighted averages over the classes, sorted by F1.
 
 "–" means the metric was not recorded. `fasttext-ru-vectors` can't be selected in the interface.
 
+### BERT speed: PyTorch and Triton
+
+Median time of one request, in milliseconds. Lower is better.
+
+| Model | Text | PyTorch | Triton | Faster |
+| --- | --- | ---: | ---: | --- |
+| rubert-tiny2 | short | **1.1** | 1.8 | PyTorch, by 0.7 ms |
+| | medium | **2.0** | 3.1 | PyTorch, by 1.1 ms |
+| | long | 17.3 | 19.2 | about equal |
+| rubert-tiny2 + Optuna | short | **1.3** | 2.3 | PyTorch, by 1.0 ms |
+| | medium | **2.6** | 4.8 | PyTorch, by 2.2 ms |
+| | long | 21.4 | 22.2 | about equal |
+| rubert-large | short | 101.8 | **29.6** | Triton, 3.4 times |
+| | medium | 217.3 | **142.7** | Triton, 1.5 times |
+| | long | 1145.5 | 1266.8 | about equal |
+
+Short is 5–6 tokens, medium 54–58, long 512. Measured in Docker on an Apple Silicon Mac without a GPU, one request at a time, with `./test_bert_speed_pytorch.sh` and `./test_bert_speed.sh`.
+
+**Conclusion**
+
+- **Tiny models: PyTorch is slightly faster on short and medium texts.** The model itself needs only 1–4 ms, so the HTTP request to Triton, about 1 ms, is a noticeable part of the time.
+- **rubert-large: Triton is clearly faster on short and medium texts.** HTTP is only 1–4% of the time here. PyTorch spends 86% of its time on matrix multiplication, and the ONNX Runtime inside Triton does this faster for short inputs, probably because it prepares the large weight matrices once, when the model is loaded.
+- **Long texts: no real difference.** The calculation itself takes almost all the time, and both engines do it at a similar speed.
+- **What to use:** rubert-tiny2 + Optuna has the best F1 and is many times faster than rubert-large, and for it both engines are fast enough. Triton is worth it for rubert-large.
+
 ## Data preparation
 
 1. Emoji are replaced with their text description.
@@ -124,6 +149,8 @@ Best value of the Optuna objective: 1.646218697384736
 ├── startup.sh              start the whole project
 ├── zip_models.sh           pack all models
 ├── unzip_models.sh         download and unpack all models
+├── test_bert_speed.sh      measure BERT response time in Triton
+├── test_bert_speed_pytorch.sh  the same without Triton
 ├── docker-compose.yaml
 ├── notebooks/              experiments
 ├── scripts/
