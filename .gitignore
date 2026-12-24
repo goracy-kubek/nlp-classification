@@ -13,3 +13,4 @@ notebooks/*
 !notebooks/*.ipynb
 !notebooks/*.svg
 cache/
+zip_models/
